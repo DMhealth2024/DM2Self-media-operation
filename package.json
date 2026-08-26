@@ -20,7 +20,7 @@
     "db:local": "wrangler d1 execute content-growth-console-db --local --file=./schema.sql --config ./wrangler.jsonc",
     "cloudflare:build": "opennextjs-cloudflare build",
     "cloudflare:preview": "npm run cloudflare:build && wrangler dev --config ./wrangler.jsonc",
-    "cloudflare:deploy": "npm run cloudflare:build && opennextjs-cloudflare deploy"
+    "cloudflare:deploy": "npm run cloudflare:build && opennextjs-cloudflare deploy --config ./wrangler.jsonc"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
