@@ -1,0 +1,6 @@
+[build]
+command = "npm run pages:build"
+publish = ".vercel/output/static"
+
+[env]
+# Environment variables will be set in Cloudflare Dashboard

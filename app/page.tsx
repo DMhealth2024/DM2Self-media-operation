@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -1030,15 +1030,62 @@ const seedPublishTasks: PublishTask[] = [
   { id: "pub-006", title: "一张图读懂肿瘤基因检测报告", sourceContentId: "asset-a2", sourceAssetId: "a2", cover: "检测报告长图封面", owner: "何珊", status: "待装配", createdAt: "2026-08-24", failureReason: "", retryCount: 0, versions: [makePublishVersion("公众号", "一张图读懂肿瘤基因检测报告", "2026-08-31", "待装配", { cover: "", disclaimer: "" }), makePublishVersion("小红书", "一张图读懂肿瘤基因检测报告", "2026-08-31", "待装配", { images: "" }), makePublishVersion("知乎", "一张图读懂肿瘤基因检测报告", "2026-08-31", "待装配", { disclaimer: "" })] }
 ];
 
+type DbReadResponse<T> = {
+  success: boolean;
+  exists?: boolean;
+  value?: T;
+  error?: string;
+};
+
 function usePersistentState<T>(key: string, seed: T) {
   const [value, setValue] = useState<T>(() => {
     if (typeof window === "undefined") return seed;
     const saved = window.localStorage.getItem(key);
     return saved ? (JSON.parse(saved) as T) : seed;
   });
+  const [hydrated, setHydrated] = useState(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value));
-  }, [key, value]);
+    let active = true;
+    async function loadFromDb() {
+      try {
+        const response = await fetch(`/api/db?key=${encodeURIComponent(key)}`, { cache: "no-store" });
+        const data = await readApiJson<DbReadResponse<T>>(response, "读取后端数据库失败");
+        if (!active) return;
+        if (response.ok && data.success && data.exists) {
+          setValue(data.value as T);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (active) setHydrated(true);
+      }
+    }
+    loadFromDb();
+    return () => {
+      active = false;
+    };
+  }, [key]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    }
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      fetch("/api/db", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key, value })
+      }).catch((error) => console.error(error));
+    }, 300);
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, [hydrated, key, value]);
+
   return [value, setValue] as const;
 }
 
@@ -3442,3 +3489,4 @@ function SelectField({ label, value, options, onChange }: { label: string; value
 function MetricInput({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
   return <label className="block"><span className="mb-1 block text-xs text-moss">{label}</span><input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full rounded-lg border border-[#d9cfbd] bg-[#fbf8f1] p-2 text-sm outline-none" /></label>;
 }
+

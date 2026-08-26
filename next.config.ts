@@ -1,11 +1,10 @@
 import type { NextConfig } from "next";
-import { dirname } from "path";
-import { fileURLToPath } from "url";
+import { setupDevPlatform } from "@cloudflare/next-on-pages/next-dev";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
+const nextConfig: NextConfig = {};
 
-const nextConfig: NextConfig = {
-  outputFileTracingRoot: currentDir
-};
+if (process.env.NODE_ENV === "development") {
+  await setupDevPlatform();
+}
 
 export default nextConfig;
