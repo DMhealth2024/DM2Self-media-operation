@@ -1,9 +1,11 @@
 /**
  * Cloudflare D1 数据库工具
  *
- * 在 `@cloudflare/next-on-pages` 环境下，API 路由可通过 `request.env.DB` 访问 D1 绑定。
+ * 在 OpenNext Cloudflare 环境下，通过当前请求上下文访问 D1 绑定。
  * 本工具封装了 D1 的键值对操作和 Schema 初始化。
  */
+
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export type D1Database = {
   prepare: (sql: string) => D1PreparedStatement;
@@ -37,12 +39,12 @@ function isValidDbKey(key: string): boolean {
 }
 
 /**
- * 获取 D1 数据库实例（从 request 环境变量中）
+ * 获取当前 Cloudflare 请求上下文中的 D1 数据库实例
  */
-export function getDB(request: Request): D1Database | null {
+export async function getDB(): Promise<D1Database | null> {
   try {
-    const env = (request as unknown as { env: { DB: D1Database } }).env;
-    return env?.DB ?? null;
+    const context = await getCloudflareContext({ async: true });
+    return (context?.env as unknown as { DB?: D1Database } | undefined)?.DB ?? null;
   } catch {
     return null;
   }

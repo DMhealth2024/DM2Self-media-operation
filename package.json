@@ -2,6 +2,9 @@
   "name": "content-growth-console",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.11.0"
+  },
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
@@ -9,28 +12,31 @@
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "npm run typecheck",
-    "pages:build": "npx @cloudflare/next-on-pages",
-    "pages:deploy": "npm run pages:build && wrangler pages deploy",
-    "pages:dev": "npx wrangler pages dev",
-    "db:init": "npx wrangler d1 execute content-growth-console-db --file=./schema.sql",
-    "db:local": "npx wrangler d1 execute content-growth-console-db --local --file=./schema.sql"
+    "pages:build": "npm run cloudflare:build",
+    "pages:deploy": "npm run cloudflare:deploy",
+    "pages:dev": "wrangler dev --config ./wrangler.jsonc",
+    "db:init": "wrangler d1 create content-growth-console-db --config ./wrangler.jsonc",
+    "db:migration": "wrangler d1 execute content-growth-console-db --remote --file=./schema.sql --config ./wrangler.jsonc",
+    "db:local": "wrangler d1 execute content-growth-console-db --local --file=./schema.sql --config ./wrangler.jsonc",
+    "cloudflare:build": "opennextjs-cloudflare build",
+    "cloudflare:preview": "npm run cloudflare:build && wrangler dev --config ./wrangler.jsonc",
+    "cloudflare:deploy": "npm run cloudflare:build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@supabase/supabase-js": "^2.112.4",
     "@tiptap/react": "^3.30.3",
     "@tiptap/starter-kit": "^3.30.3",
     "lucide-react": "^0.475.0",
-    "next": "^15.1.6",
+    "next": "15.5.23",
     "openai": "^7.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^2.15.1"
   },
   "devDependencies": {
-    "@cloudflare/next-on-pages": "^1.13.16",
+    "@opennextjs/cloudflare": "^1.20.3",
     "@types/node": "^22.13.1",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",

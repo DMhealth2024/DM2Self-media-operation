@@ -21,3 +21,4 @@ Thumbs.db
 .wrangler/
 .vercel/
 .codex-dev.*.log
+.open-next/

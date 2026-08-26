@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
-import { setupDevPlatform } from "@cloudflare/next-on-pages/next-dev";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  outputFileTracingRoot: process.cwd(),
+};
 
 if (process.env.NODE_ENV === "development") {
-  await setupDevPlatform();
+  void initOpenNextCloudflareForDev();
 }
 
 export default nextConfig;

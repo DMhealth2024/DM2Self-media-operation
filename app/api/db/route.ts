@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { getDB, getDbValue, setDbValue } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 type DbRequestBody = {
   key?: unknown;
@@ -21,7 +20,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const db = getDB(request);
+    const db = await getDB();
     if (!db) {
       return NextResponse.json({ success: false, error: "数据库连接失败" }, { status: 500 });
     }
@@ -46,7 +45,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const db = getDB(request);
+    const db = await getDB();
     if (!db) {
       return NextResponse.json({ success: false, error: "数据库连接失败" }, { status: 500 });
     }

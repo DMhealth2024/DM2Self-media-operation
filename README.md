@@ -19,6 +19,23 @@ npm run dev
 
 浏览器打开终端显示的本地地址即可使用。
 
+## Cloudflare 部署
+
+项目使用 OpenNext 部署为 Cloudflare Worker，D1 绑定配置在 `wrangler.jsonc`。首次部署或 schema 变更时执行：
+
+```bash
+npm run db:migration
+npm run cloudflare:deploy
+```
+
+本地验证 Cloudflare Worker 产物：
+
+```bash
+npm run cloudflare:preview
+```
+
+生产环境的 `OPENAI_API_KEY` 和 `DEEPSEEK_API_KEY` 请通过 Wrangler secret 或 Cloudflare 控制台配置，不要写入仓库。
+
 ## AI 接入配置
 
 复制 `.env.example` 为 `.env.local`。原有内容详情和数据复盘 AI 使用 OpenAI 配置：
@@ -68,4 +85,4 @@ AI 生成结果只作为草稿，需要人工点击“应用”才会写入内�
 
 第一版使用浏览器 `localStorage` 保存数据，刷新后会保留新增和修改内容。模拟数据包含 12 条围绕肿瘤精准医学、NGS 检测、病理送检和医学会议传播的中文内容记录。
 
-后续接入 Supabase 时，可将当前的 `Topic`、`Content`、`SopStep`、`Asset` 数据结构迁移为数据库表，并以同名字段作为初始接口契约。
+本地开发使用 Wrangler 提供的本地 D1，生产环境使用 `content-growth-console-db` 远端 D1；业务数据通过 `/api/db` 读写。

@@ -1,6 +1,11 @@
+# Cloudflare Pages 构建配置
+# Root directory: /
+# Framework preset: Next.js (custom)
+
 [build]
 command = "npm run pages:build"
-publish = ".vercel/output/static"
+output = ".vercel/output/static"
 
-[env]
-# Environment variables will be set in Cloudflare Dashboard
+# Node.js 版本（Cloudflare Pages 默认 20.x）
+[build.environment]
+NODE_VERSION = "20.11.0"
